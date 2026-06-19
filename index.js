@@ -1,30 +1,40 @@
-const { module } = require('modules');
+const http = require("http");
+const { Server } = require("socket.io");
 
-//Node server which will handel socket io connections
-const io = require('socket.io')(8000, {
+const server = http.createServer();
+
+const io = new Server(server, {
     cors: {
-        origin: "http://127.0.0.1:5500",
+        origin: "*",
         methods: ["GET", "POST"]
     }
-})
+});
 
-const user = {};
+const users = {};
 
-io.on('connection', socket =>{
-    // If any new user joins, let other users connected toh the server node
-    socket.on('new-user-joined', name=>{
-        user[socket.id] = name;
-        socket.broadcast.emit('user-joined', name);
+io.on("connection", (socket) => {
+
+    socket.on("new-user-joined", (name) => {
+        users[socket.id] = name;
+        socket.broadcast.emit("user-joined", name);
     });
-    
-    //If someone sends a message, broadcast it to other people
-    socket.on('send', message =>{
-        socket.broadcast.emit('receive', {message:message, name:user[socket.id]})
-    })
-  //If someone leaves the chat, let others know
-    socket.on('disconnect', message =>{
-        socket.broadcast.emit('left', user[socket.id]);
-        delete user[socket.id]
-    })
-})
-module.export = app
+
+    socket.on("send", (message) => {
+        socket.broadcast.emit("receive", {
+            message: message,
+            name: users[socket.id]
+        });
+    });
+
+    socket.on("disconnect", () => {
+        socket.broadcast.emit("left", users[socket.id]);
+        delete users[socket.id];
+    });
+
+});
+
+const PORT = process.env.PORT || 8000;
+
+server.listen(PORT, () => {
+    console.log("Server running on port " + PORT);
+});
