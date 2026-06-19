@@ -1,3 +1,5 @@
+const { module } = require('modules');
+
 //Node server which will handel socket io connections
 const io = require('socket.io')(8000, {
     cors: {
@@ -25,3 +27,4 @@ io.on('connection', socket =>{
         delete user[socket.id]
     })
 })
+module.export = app
