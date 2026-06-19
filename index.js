@@ -1,7 +1,9 @@
 const http = require("http");
+const express = require("express");
 const { Server } = require("socket.io");
 
-const server = http.createServer();
+const app = express();
+const server = http.createServer(app);
 
 const io = new Server(server, {
     cors: {
@@ -12,6 +14,11 @@ const io = new Server(server, {
 
 const users = {};
 
+// basic route (VERY IMPORTANT for Railway)
+app.get("/", (req, res) => {
+    res.send("Chat server is running 🚀");
+});
+
 io.on("connection", (socket) => {
 
     socket.on("new-user-joined", (name) => {
@@ -21,7 +28,7 @@ io.on("connection", (socket) => {
 
     socket.on("send", (message) => {
         socket.broadcast.emit("receive", {
-            message: message,
+            message,
             name: users[socket.id]
         });
     });
@@ -33,7 +40,7 @@ io.on("connection", (socket) => {
 
 });
 
-const PORT = process.env.PORT || 8000;
+const PORT = process.env.PORT || 8080;
 
 server.listen(PORT, () => {
     console.log("Server running on port " + PORT);
